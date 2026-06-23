@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Notas</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    margin: 0;
+}
+
+/* LOGIN / HOME */
+.center {
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 12px;
+    width: 350px;
+    text-align: center;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #3b82f6;
+    color: white;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+/* SECCIONES */
+.section {
+    display: none;
+    padding: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 6px;
+    border: none;
+}
+
+/* NOTAS */
+.nota {
+    background: #1e293b;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+
+.menu {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.menu button {
+    flex: 1;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home" class="center">
+    <div class="card">
+        <h2>Sistema de Notas</h2>
+        <p>Seleccione una opción</p>
+        <button onclick="mostrar('agregar')">➕ Agregar Notas</button>
+        <button onclick="mostrar('ver')">📋 Ver Notas</button>
+    </div>
+</div>
+
+<!-- AGREGAR -->
+<div id="agregar" class="section">
+    <div class="menu">
+        <button onclick="mostrar('home')">⬅ Volver</button>
+        <button onclick="mostrar('ver')">Ver notas</button>
+    </div>
+
+    <h2>Agregar Nota</h2>
+
+    <input id="nombre" placeholder="Nombre">
+    <input id="asignatura" placeholder="Asignatura">
+    <input id="materia" placeholder="Materia">
+
+    <button onclick="guardar()">Guardar</button>
+</div>
+
+<!-- VER -->
+<div id="ver" class="section">
+    <div class="menu">
+        <button onclick="mostrar('home')">⬅ Volver</button>
+        <button onclick="cargar()">Actualizar</button>
+    </div>
+
+    <h2>Notas Registradas</h2>
+    <div id="lista"></div>
+</div>
+
+<script>
+
+const API = "/notas";
+
+// CAMBIO DE PANTALLAS
+function mostrar(id){
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("agregar").style.display = "none";
+    document.getElementById("ver").style.display = "none";
+
+    document.getElementById(id).style.display = "block";
+
+    if(id === "ver"){
+        cargar();
+    }
+}
+
+// GUARDAR
+async function guardar(){
+
+    const nombre = document.getElementById("nombre").value.trim();
+    const asignatura = document.getElementById("asignatura").value.trim();
+    const materia = document.getElementById("materia").value.trim();
+
+    if(!nombre || !asignatura || !materia){
+        alert("Completa todos los campos");
+        return;
+    }
+
+    await fetch(API, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({nombre, asignatura, materia})
+    });
+
+    alert("Nota guardada");
+
+    document.getElementById("nombre").value = "";
+    document.getElementById("asignatura").value = "";
+    document.getElementById("materia").value = "";
+}
+
+// CARGAR NOTAS
+async function cargar(){
+
+    const res = await fetch(API);
+    const data = await res.json();
+
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    if(data.length === 0){
+        lista.innerHTML = "<p>No hay notas registradas</p>";
+        return;
+    }
+
+    data.forEach(n => {
+
+        lista.innerHTML += `
+        <div class="nota">
+            <b>${n.nombre}</b><br>
+            ${n.asignatura} - ${n.materia}
+        </div>`;
+    });
+}
+
+</script>
+
+</body>
+</html>
